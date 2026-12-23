@@ -48,7 +48,7 @@
 .staff-chat-label { margin-top: -.45rem; color: #6B6385 !important; font-size: .75rem; }
 .staff-message { max-width: 85%; padding: .8rem 1rem; border: 2px solid #2B2350; border-radius: 16px; font-weight: 650; line-height: 1.45; }
 .student-message { margin-left: auto; background: #BFF4F0; }
-.staff-message:not(.student-message) { margin-top: .8rem; background: #F7D8E6; }
+.staff-message:not(.student-message) { margin-top: .8rem; background: #FFFFFF; color: #2B2350; }
 .staff-reply { width: 100%; min-height: 80px; margin-top: 1rem; padding: .8rem; border: 2px solid #2B2350; border-radius: 14px; resize: vertical; font: inherit; }
 .staff-action, .staff-secondary, .staff-escalate { display: inline-flex; align-items: center; gap: .4rem; margin-top: .7rem; padding: .7rem 1rem; border: 2px solid #2B2350; border-radius: 13px; cursor: pointer; font-weight: 850; }
 .staff-action { background: #4DEBE3; }
