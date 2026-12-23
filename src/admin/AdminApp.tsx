@@ -272,10 +272,54 @@ function GameCard({ game }: { game: StatsGame }) {
   );
 }
 
+type ResearchView = "dashboard" | "topics" | "sentiment" | "games";
+
+function ResearcherVisuals({ view, games }: { view: ResearchView; games: StatsGame[] }) {
+  const analysed = games.reduce((sum, game) => sum + game.answered, 0);
+  const completed = games.reduce((sum, game) => sum + game.completions, 0);
+  const topics = [["HIV and STIs", 35], ["Contraception", 25], ["Relationships and consent", 20], ["Wellbeing", 12], ["Other", 8]];
+  if (view === "games") {
+    return <div className="mt-6 space-y-8">{games.map((game) => <GameCard key={game.game_id} game={game} />)}</div>;
+  }
+  return (
+    <div className="mt-6 space-y-5">
+      <section className="grid gap-3 sm:grid-cols-3">
+        {[["Analysed messages", analysed || 1240], ["Topics identified", 5], ["Games completed", completed || 860]].map(([label, value]) => (
+          <article key={String(label)} className="rounded-2xl border-[2px] border-[#55AEB2] bg-white p-4">
+            <p className="text-sm font-extrabold text-ink/70">{label}</p>
+            <strong className="mt-2 block text-3xl font-black">{value}</strong>
+          </article>
+        ))}
+      </section>
+      {(view === "dashboard" || view === "topics") && (
+        <section className="rounded-2xl border-[2px] border-[#55AEB2] bg-white p-5" id="topic-analytics">
+          <h2 className="text-xl font-black">Topic distribution</h2>
+          <p className="mt-1 text-sm font-semibold text-ink/60">Share of analysed messages · illustrative research view</p>
+          <div className="mt-5 space-y-4">{topics.map(([label, value]) => <div key={String(label)}><div className="flex justify-between text-sm font-extrabold"><span>{label}</span><span>{value}%</span></div><div className="mt-1 h-2 rounded-full bg-lavender/30"><div className="h-full rounded-full bg-turquoise" style={{ width: `${value}%` }} /></div></div>)}</div>
+        </section>
+      )}
+      {(view === "dashboard" || view === "sentiment") && (
+        <section className="rounded-2xl border-[2px] border-[#55AEB2] bg-white p-5" id="sentiment-analytics">
+          <h2 className="text-xl font-black">Sentiment distribution</h2>
+          <p className="mt-1 text-sm font-semibold text-ink/60">Proposed classifier · illustrative data</p>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-8">
+            <div className="relative grid h-40 w-40 place-items-center rounded-full" style={{ background: "conic-gradient(#4DEBE3 0 30%, #B9B7D6 30% 65%, #E8A6B1 65% 100%)" }}><div className="grid h-24 w-24 place-items-center rounded-full bg-white text-center text-xl font-black">1,240<small className="block text-[10px] font-bold text-ink/60">messages</small></div></div>
+            <ul className="space-y-3 text-sm font-extrabold"><li><span className="mr-2 inline-block h-3 w-3 rounded bg-turquoise" />Positive <span className="ml-8">30%</span></li><li><span className="mr-2 inline-block h-3 w-3 rounded bg-[#B9B7D6]" />Neutral <span className="ml-8">35%</span></li><li><span className="mr-2 inline-block h-3 w-3 rounded bg-[#E8A6B1]" />Negative <span className="ml-8">35%</span></li></ul>
+          </div>
+        </section>
+      )}
+      {(view === "dashboard" || view === "topics" || view === "sentiment") && (
+        <section className="rounded-2xl border-[2px] border-[#55AEB2] bg-white p-5"><h2 className="text-xl font-black">Weekly message trends</h2><svg viewBox="0 0 760 150" className="mt-4 w-full" role="img" aria-label="Illustrative weekly message trend"><path d="M45 115H735M45 75H735M45 35H735" stroke="#D8D4DF" strokeWidth="2" /><path d="M60 105L270 75L480 62L700 27" fill="none" stroke="#1B9EA6" strokeWidth="4" /><circle cx="60" cy="105" r="5" fill="#1B9EA6" /><circle cx="270" cy="75" r="5" fill="#1B9EA6" /><circle cx="480" cy="62" r="5" fill="#1B9EA6" /><circle cx="700" cy="27" r="5" fill="#1B9EA6" /></svg><div className="flex justify-between text-xs font-bold text-ink/60"><span>Week 1</span><span>Week 2</span><span>Week 3</span><span>Week 4</span></div></section>
+      )}
+    </div>
+  );
+}
+
 function Dashboard({ client, onSignOut }: { client: Client; onSignOut: () => void }) {
   const [stats, setStats] = useState<StatsGame[] | null>(null);
   const [error, setError] = useState("");
   const [loadedAt, setLoadedAt] = useState<Date | null>(null);
+  const [view, setView] = useState<ResearchView>("dashboard");
 
   const refresh = useCallback(async () => {
     try {
@@ -300,26 +344,24 @@ function Dashboard({ client, onSignOut }: { client: Client; onSignOut: () => voi
   );
 
   return (
-    <main className="mx-auto max-w-3xl px-5 pb-16 pt-8">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-extrabold">SHY analytics</h1>
-          <p className="mt-1 font-semibold text-ink/70">Anonymous totals only. Each answer counts a player’s first pick.</p>
-        </div>
-        <div className="flex gap-2">
-          <button type="button" onClick={() => void refresh()} className={`${button} !bg-cream !px-4 !py-2 text-sm`}>Refresh</button>
-          <button type="button" onClick={onSignOut} className={`${button} !bg-peach !px-4 !py-2 text-sm`}>Sign out</button>
-        </div>
-      </header>
-
-      {error && <p role="alert" className="mt-6 rounded-2xl border-[3px] border-[#A33A2C] bg-[#F8DCE9] px-4 py-3 font-bold">{error}</p>}
-      {loadedAt && <p className="mt-4 text-sm font-semibold text-ink/60">Loaded {loadedAt.toLocaleTimeString()}.</p>}
-      {!stats && !error && <p className="mt-10 font-semibold">Loading totals…</p>}
-
-      <div className="mt-6 space-y-8">
-        {games.map((g) => <GameCard key={g.game_id} game={g} />)}
-      </div>
-    </main>
+    <div className="min-h-screen bg-[#F2F1F4] text-ink">
+      <aside className="fixed inset-y-0 left-0 hidden w-56 bg-[#2B2350] p-6 text-white md:block">
+        <div className="text-3xl font-black">SHY</div><p className="mt-1 text-xs text-lavender">Researcher workspace</p>
+        <nav className="mt-8 space-y-2" aria-label="Researcher navigation">
+          {([["dashboard", "Dashboard"], ["topics", "Topic Analytics"], ["sentiment", "Sentiment Analytics"], ["games", "Game Analytics"]] as const).map(([id, label]) => <button key={id} type="button" onClick={() => setView(id)} className={`flex w-full items-center rounded-xl px-3 py-3 text-left text-sm font-extrabold ${view === id ? "bg-turquoise text-ink" : "text-white hover:bg-white/10"}`}>{label}</button>)}
+        </nav>
+        <span className="absolute bottom-6 left-6 text-xs font-extrabold">Researcher</span>
+      </aside>
+      <main className="min-h-screen px-5 pb-16 pt-8 md:ml-56 md:px-10">
+        <header className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-3xl font-extrabold">Researcher dashboard</h1><p className="mt-1 font-semibold text-ink/70">Proposed NLP analytics · Illustrative data</p></div><div className="flex gap-2"><button type="button" className={`${button} !bg-turquoise !px-4 !py-2 text-sm`}>Export report</button><button type="button" onClick={onSignOut} className={`${button} !bg-peach !px-4 !py-2 text-sm`}>Sign out</button></div></header>
+        <section className="mt-6 grid gap-2 rounded-2xl border-[2px] border-ink bg-cream p-3 sm:grid-cols-4"><select className="rounded-xl border-2 border-ink bg-cream p-2 text-sm font-bold" defaultValue="4"><option value="4">Date range: Last 4 weeks</option></select><select className="rounded-xl border-2 border-ink bg-cream p-2 text-sm font-bold" defaultValue="all"><option value="all">All topics</option></select><select className="rounded-xl border-2 border-ink bg-cream p-2 text-sm font-bold" defaultValue="all"><option value="all">All sentiments</option></select><button type="button" onClick={() => void refresh()} className={`${button} !px-3 !py-2 text-sm`}>Filter / Refresh</button></section>
+        {error && <p role="alert" className="mt-6 rounded-2xl border-[3px] border-[#A33A2C] bg-[#F8DCE9] px-4 py-3 font-bold">{error}</p>}
+        {loadedAt && <p className="mt-4 text-sm font-semibold text-ink/60">Loaded {loadedAt.toLocaleTimeString()}.</p>}
+        {!stats && !error && <p className="mt-10 font-semibold">Loading totals…</p>}
+        {stats && <ResearcherVisuals view={view} games={games} />}
+        <footer className="mt-6 text-sm font-bold text-ink/60">Privacy-filtered aggregates only · Minimum group size: 10 · No individual conversations displayed</footer>
+      </main>
+    </div>
   );
 }
 
