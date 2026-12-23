@@ -1,0 +1,86 @@
+.staff-shell { min-height: 100vh; color: #2B2350; background: #FFF8ED; }
+.staff-header, .staff-main { width: min(100% - 2rem, 1080px); margin-inline: auto; }
+.staff-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem 0; border-bottom: 2px solid #2B235025; }
+.staff-brand { display: flex; align-items: center; gap: .7rem; }
+.staff-brand strong, .staff-brand small { display: block; }
+.staff-brand small { color: #6B6385; font-size: .7rem; font-weight: 700; }
+.staff-mark { display: grid; width: 42px; height: 42px; place-items: center; border: 2px solid #2B2350; border-radius: 14px; background: #B9A5F5; }
+.staff-prototype { padding: .4rem .7rem; border: 2px solid #2B2350; border-radius: 999px; background: #FFE0A8; font-size: .65rem; font-weight: 900; }
+.staff-main { padding: 2.5rem 0 5rem; }
+.staff-hero { display: flex; align-items: end; justify-content: space-between; gap: 1rem; padding: 1.5rem; border: 3px solid #2B2350; border-radius: 24px; background: #E9DDFB; box-shadow: 5px 5px 0 #2B2350; }
+.staff-eyebrow { margin: 0 0 .4rem; color: #6B6385; font-size: .7rem; font-weight: 900; letter-spacing: .14em; }
+.staff-hero h1, .staff-detail h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -.05em; }
+.staff-hero p { margin: .55rem 0 0; font-weight: 650; color: #534970; }
+.staff-metric { display: grid; min-width: 130px; padding: 1rem; border: 2px solid #2B2350; border-radius: 18px; background: #4DEBE3; text-align: center; }
+.staff-metric strong { font-size: 2.2rem; }
+.staff-metric span { font-size: .75rem; font-weight: 850; }
+.staff-boundary { display: flex; gap: .6rem; align-items: center; margin: 1.1rem 0; padding: .8rem 1rem; border: 2px solid #8A6D1D; border-radius: 14px; background: #FFF4CC; font-size: .82rem; font-weight: 700; }
+.staff-list { display: grid; gap: .8rem; }
+.staff-list-heading { display: flex; justify-content: space-between; align-items: center; }
+.staff-list-heading h2 { margin: 0; font-size: 1.4rem; }
+.staff-list-heading span { color: #6B6385; font-size: .75rem; font-weight: 800; }
+.staff-case { display: block; width: 100%; padding: 1.1rem 1.3rem; border: 3px solid #2B2350; border-radius: 20px; background: #FFF; color: #2B2350; text-align: left; cursor: pointer; transition: transform 150ms ease, box-shadow 150ms ease; }
+.staff-case:hover { transform: translateY(-2px); box-shadow: 4px 4px 0 #2B2350; }
+.staff-case-top, .staff-case-body, .staff-detail-header { display: flex; justify-content: space-between; gap: 1rem; align-items: start; }
+.staff-case-top { color: #6B6385; font-size: .72rem; font-weight: 800; }
+.staff-source, .staff-status { display: inline-flex; width: fit-content; padding: .3rem .6rem; border: 2px solid #2B2350; border-radius: 999px; font-size: .7rem; font-weight: 900; }
+.source-dass { background: #F7D8E6; }
+.source-chat { background: #BFF4F0; }
+.staff-case-body { align-items: center; margin-top: .65rem; }
+.staff-case h3 { margin: 0; font-size: 1.1rem; }
+.staff-case p, .staff-case small { display: block; margin: .35rem 0 0; color: #534970; font-weight: 600; }
+.staff-case small { font-size: .76rem; }
+.staff-case-status { display: inline-flex; margin-top: .35rem; padding: .25rem .55rem; border: 2px solid #2B2350; border-radius: 999px; font-size: .68rem; font-weight: 900; }
+.status-new { background: #F7B8D0; }
+.status-progress { background: #BFF4F0; }
+.staff-detail { display: grid; gap: 1.2rem; }
+.staff-back { width: fit-content; display: inline-flex; align-items: center; gap: .4rem; border: 0; background: none; color: #2B2350; cursor: pointer; font-weight: 850; text-decoration: underline; }
+.staff-detail-header { align-items: center; padding-bottom: 1rem; border-bottom: 2px solid #2B235025; }
+.staff-detail-header h1 { margin-top: .45rem; }
+.staff-detail-header p { margin: .35rem 0 0; color: #6B6385; font-weight: 650; }
+.staff-status { background: #BFF4F0; }
+.staff-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1rem; }
+.staff-panel { padding: 1.2rem; border: 3px solid #2B2350; border-radius: 20px; background: #FFF; }
+.staff-panel h2 { margin: 0 0 .7rem; font-size: 1.2rem; }
+.staff-panel p { color: #534970; font-weight: 600; line-height: 1.55; }
+.staff-consent { margin-top: 1rem; padding: .9rem; border-radius: 14px; background: #E9DDFB; font-size: .8rem; font-weight: 800; line-height: 1.7; }
+.staff-case-note { margin-top: 1rem; font-size: .78rem; }
+.staff-chat-label { margin-top: -.45rem; color: #6B6385 !important; font-size: .75rem; }
+.staff-message { max-width: 85%; padding: .8rem 1rem; border: 2px solid #2B2350; border-radius: 16px; font-weight: 650; line-height: 1.45; }
+.student-message { margin-left: auto; background: #BFF4F0; }
+.staff-message:not(.student-message) { margin-top: .8rem; background: #F7D8E6; }
+.staff-reply { width: 100%; min-height: 80px; margin-top: 1rem; padding: .8rem; border: 2px solid #2B2350; border-radius: 14px; resize: vertical; font: inherit; }
+.staff-action, .staff-secondary, .staff-escalate { display: inline-flex; align-items: center; gap: .4rem; margin-top: .7rem; padding: .7rem 1rem; border: 2px solid #2B2350; border-radius: 13px; cursor: pointer; font-weight: 850; }
+.staff-action { background: #4DEBE3; }
+.staff-actions { display: flex; gap: .7rem; flex-wrap: wrap; }
+.staff-secondary { background: #FFF; }
+.staff-escalate { background: #FFE0A8; }
+.staff-secondary.is-complete, .staff-escalate.is-complete { background: #9BE7A0; border-color: #236139; color: #174A29; cursor: default; }
+.staff-secondary:disabled, .staff-escalate:disabled { opacity: 1; }
+.staff-review-queue { display: grid; gap: .8rem; margin-top: 2rem; }
+.staff-review-card { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.2rem; border: 3px solid #2B2350; border-radius: 18px; background: #FFFFFF; }
+.staff-review-card h3 { margin: .45rem 0 .25rem; font-size: 1rem; }
+.staff-review-card p { margin: 0; color: #534970; font-size: .8rem; font-weight: 650; }
+.staff-review-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.staff-review-actions button { padding: .55rem .75rem; border: 2px solid #2B2350; border-radius: 11px; background: #4DEBE3; cursor: pointer; font-size: .75rem; font-weight: 850; }
+.staff-review-actions button + button { background: #FFE0A8; }
+.staff-review-detail { display: grid; gap: 1.3rem; width: 100%; }
+.staff-review-detail-heading h1 { margin: .35rem 0 .4rem; font-size: clamp(2.2rem, 5vw, 3.6rem); letter-spacing: -.05em; }
+.staff-review-detail-heading p:last-child { margin: 0; color: #534970; font-weight: 650; }
+.staff-review-detail-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, .9fr); gap: 1.2rem; }
+.staff-review-content h2 { margin: 1.7rem 0 .7rem; font-size: 1.25rem; }
+.staff-review-content h2:first-of-type { margin-top: 1.3rem; }
+.staff-review-question { padding: 1.2rem; border: 2px solid #2B2350; border-radius: 16px; background: #FFF8ED; font-size: 1.1rem; font-weight: 750; line-height: 1.5; }
+.staff-review-answer { padding: 1.3rem; border: 3px solid #0EAAA4; border-radius: 16px; background: #BFF4F0; font-weight: 700; line-height: 1.65; }
+.staff-review-source { margin: 1.2rem 0 0; font-size: .78rem; font-weight: 800; }
+.staff-review-actions-panel { display: grid; align-content: start; gap: 1rem; }
+.staff-review-actions-panel h2 { margin: 0 0 .3rem; font-size: 1.4rem; }
+.staff-review-actions-panel label { display: grid; gap: .45rem; font-size: .78rem; font-weight: 850; }
+.staff-review-actions-panel select, .staff-review-actions-panel textarea { width: 100%; padding: .8rem; border: 2px solid #2B2350; border-radius: 12px; background: #FFF8ED; font: inherit; }
+.staff-review-actions-panel textarea { min-height: 110px; resize: vertical; }
+.staff-review-request { padding: .75rem 1rem; border: 2px solid #2B2350; border-radius: 12px; background: #FFE0A8; cursor: pointer; font-weight: 850; }
+.staff-review-request.is-complete { background: #9BE7A0; border-color: #236139; color: #174A29; cursor: default; }
+.staff-review-actions-panel .staff-action.is-complete { background: #9BE7A0; border-color: #236139; color: #174A29; cursor: default; }
+.staff-review-success { margin: 0; padding: .7rem; border-radius: 12px; background: #D7F8D4; color: #174A29; font-size: .78rem; font-weight: 800; }
+@media (max-width: 720px) { .staff-grid { grid-template-columns: 1fr; } .staff-header { align-items: flex-start; flex-direction: column; } .staff-hero { align-items: flex-start; flex-direction: column; } }
+@media (max-width: 760px) { .staff-review-detail-grid { grid-template-columns: 1fr; } }
