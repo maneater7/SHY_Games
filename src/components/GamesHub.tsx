@@ -3,7 +3,7 @@ import { Character } from "@/components/Character";
 import { CapybaraCard } from "@/components/myth-or-fact/CapybaraCard";
 import "./games-hub.css";
 
-export type GameId = "game1" | "game2" | "game3" | "game4";
+export type GameId = "game2" | "game3" | "game4" | "dass21";
 
 interface GameDefinition {
   id: GameId;
@@ -15,14 +15,6 @@ interface GameDefinition {
 }
 
 const games: GameDefinition[] = [
-  {
-    id: "game1",
-    title: "POV: Your Friend Texted You This",
-    description: "Practice kind, supportive replies to messages from a friend.",
-    topic: "Empathy & peer support",
-    duration: "5-7 min",
-    available: true,
-  },
   {
     id: "game2",
     title: "Myth or Fact? - Let's Talk Sexual Health",
@@ -45,6 +37,14 @@ const games: GameDefinition[] = [
     description: "You're the main character. Pick your move in ten tricky everyday moments.",
     topic: "Decisions & self-protection",
     duration: "5-7 min",
+    available: true,
+  },
+  {
+    id: "dass21",
+    title: "DASS-21 check-in",
+    description: "An optional adult wellbeing self-check. Not a game and not a diagnosis.",
+    topic: "Private wellbeing reflection",
+    duration: "5-8 min",
     available: true,
   },
 ];
@@ -83,14 +83,14 @@ function ThoughtfulHuman() {
 }
 
 function GameCharacter({ gameId }: { gameId: GameId }) {
-  if (gameId === "game1") {
-    return <Character expression="happy" pose="idle" className="lobby-character-svg hub-float" />;
-  }
   if (gameId === "game2") {
     return <span className="hub-float"><CapybaraCard label="Myth or Fact?" happy /></span>;
   }
   if (gameId === "game3") {
     return <FlagDuck />;
+  }
+  if (gameId === "dass21") {
+    return <Character expression="thoughtful" pose="idle" className="lobby-character-svg hub-float" />;
   }
   return <ThoughtfulHuman />;
 }
