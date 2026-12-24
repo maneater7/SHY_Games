@@ -1,0 +1,41 @@
+.dass-shell { min-height: 100vh; color: #2b2350; background: #fff8ed; font-family: "Avenir Next", "Trebuchet MS", ui-sans-serif, system-ui, sans-serif; font-synthesis: none; }
+.dass-header, .dass-main { width: min(100% - 2rem, 760px); margin-inline: auto; }
+.dass-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 0; border-bottom: 2px solid rgb(43 35 80 / 14%); }
+.dass-brand { display: flex; align-items: center; gap: .6rem; font-size: .9rem; }
+.dass-brand-mark { display: grid; width: 40px; height: 40px; place-items: center; border: 2px solid #2b2350; border-radius: 13px; background: #b9a5f5; }
+.dass-brand strong, .dass-brand small { display: block; }
+.dass-brand small { color: #6b6385; font-size: .65rem; }
+.dass-exit, .dass-secondary, .dass-primary { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 46px; padding: .65rem 1rem; border: 2px solid #2b2350; border-radius: 14px; cursor: pointer; font-weight: 850; }
+.dass-exit, .dass-secondary { background: #fff; color: #2b2350; }
+.dass-primary { background: #4debe3; color: #2b2350; box-shadow: 3px 3px 0 #2b2350; }
+.dass-main { padding: 2.5rem 0 4rem; }
+.dass-card { padding: clamp(1.4rem, 4vw, 2.5rem); border: 3px solid #2b2350; border-radius: 26px; background: #fff; box-shadow: 6px 6px 0 #2b2350; }
+.dass-welcome, .dass-declined, .dass-result { text-align: center; }
+.dass-badge { display: grid; width: 68px; height: 68px; margin: 0 auto 1rem; place-items: center; border: 3px solid #2b2350; border-radius: 22px; background: #b9a5f5; }
+.dass-eyebrow { margin: 0 0 .7rem; color: #6b6385; font-size: .72rem; font-weight: 900; letter-spacing: .13em; text-transform: uppercase; }
+.dass-card h1 { margin: .4rem 0 1rem; font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -.045em; line-height: 1.05; }
+.dass-lede, .dass-disclaimer, .dass-support-note { max-width: 570px; margin: 0 auto 1.4rem; color: #534970; line-height: 1.6; font-weight: 600; }
+.dass-privacy, .dass-support { display: grid; gap: .35rem; max-width: 570px; margin: 1.4rem auto; padding: 1rem; border: 2px solid #2b2350; border-radius: 16px; background: #bff4f0; text-align: left; }
+.dass-privacy span, .dass-support span { font-size: .9rem; line-height: 1.45; }
+.dass-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: .8rem; margin-top: 1.5rem; }
+.dass-progress-row { display: flex; justify-content: space-between; gap: 1rem; color: #6b6385; font-size: .8rem; font-weight: 850; }
+.dass-progress { height: 12px; margin: .7rem 0 2rem; border: 2px solid #2b2350; border-radius: 999px; overflow: hidden; background: #e9ddfb; }
+.dass-progress span { display: block; height: 100%; background: #4debe3; }
+.dass-period { color: #6b6385; font-size: .8rem; font-weight: 850; text-transform: uppercase; letter-spacing: .1em; }
+.dass-question h1 { max-width: 650px; margin-bottom: 2rem; font-size: clamp(1.8rem, 4vw, 2.8rem); }
+.dass-scale { display: grid; grid-template-columns: repeat(4, 1fr); gap: .75rem; }
+.dass-option { display: grid; gap: .35rem; min-height: 92px; place-items: center; padding: .7rem; border: 2px solid #2b2350; border-radius: 16px; background: #fff8ed; color: #2b2350; cursor: pointer; }
+.dass-option strong { font-size: 1.5rem; }
+.dass-option span { font-size: .72rem; font-weight: 800; }
+.dass-option.selected { background: #4debe3; box-shadow: 3px 3px 0 #2b2350; }
+.dass-question-actions { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; }
+.dass-results { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; max-width: 600px; margin: 1.5rem auto; }
+.dass-results div { display: grid; gap: .35rem; padding: 1rem; border: 2px solid #2b2350; border-radius: 16px; background: #e9ddfb; }
+.dass-results strong { font-size: 2rem; }
+@media (max-width: 600px) {
+  .dass-header { align-items: flex-start; }
+  .dass-exit { font-size: .75rem; }
+  .dass-scale { grid-template-columns: 1fr 1fr; }
+  .dass-question-actions { align-items: stretch; flex-direction: column-reverse; }
+  .dass-results { grid-template-columns: 1fr; }
+}
