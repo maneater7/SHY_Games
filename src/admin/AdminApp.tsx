@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createAdminClient } from "@/lib/supabase";
 import { GAME_ORDER, gameLabels } from "./labels";
+import { BoothResults } from "./BoothResults";
+import { localBoothPreview } from "@/lib/booth";
 
 const IDLE_MS = 30 * 60 * 1000;
 
@@ -359,6 +361,7 @@ function Dashboard({ client, onSignOut }: { client: Client; onSignOut: () => voi
         {loadedAt && <p className="mt-4 text-sm font-semibold text-ink/60">Loaded {loadedAt.toLocaleTimeString()}.</p>}
         {!stats && !error && <p className="mt-10 font-semibold">Loading totals…</p>}
         {stats && <ResearcherVisuals view={view} games={games} />}
+        {localBoothPreview && <section className="mt-8 rounded-3xl border-[3px] border-ink bg-cream p-5"><h2 className="mb-4 text-xl font-black">Controlled booth results</h2><BoothResults /></section>}
         <footer className="mt-6 text-sm font-bold text-ink/60">Privacy-filtered aggregates only · Minimum group size: 10 · No individual conversations displayed</footer>
       </main>
     </div>
