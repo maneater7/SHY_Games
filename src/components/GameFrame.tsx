@@ -2,12 +2,14 @@ import { useCallback, useEffect, useRef } from "react";
 import { ArrowLeft } from "lucide-react";
 import type { GameId } from "@/components/GamesHub";
 import { beginAnalyticsSession, recordGameExit, recordGameStart, submitGameRun, type AnalyticsGameId } from "@/lib/analytics";
+import { recordRunProgress } from "@/lib/localProgress";
 
-const gameSources: Record<Extract<GameId, "game3">, { src: string; title: string; analyticsId: AnalyticsGameId }> = {
+const gameSources: Record<Extract<GameId, "game3">, { src: string; title: string; analyticsId: AnalyticsGameId; total: number }> = {
   game3: {
     src: "/games/game3/code.html",
     title: "Red Flag or Green Flag?",
     analyticsId: "red-or-green-flag",
+    total: 10,
   },
 };
 
@@ -31,6 +33,7 @@ export function GameFrame({ gameId, onBack }: GameFrameProps) {
   const game = gameSources[gameId];
   const frameRef = useRef<HTMLIFrameElement>(null);
   const progressRef = useRef<{ questionId: string | null; complete: boolean }>({ questionId: null, complete: false });
+  const seenQuestionsRef = useRef<Set<string>>(new Set());
 
   const leave = useCallback(() => {
     const { questionId, complete } = progressRef.current;
@@ -58,10 +61,17 @@ export function GameFrame({ gameId, onBack }: GameFrameProps) {
           break;
         case "shy:game-start":
           progressRef.current = { questionId: null, complete: false };
+          seenQuestionsRef.current = new Set();
           void recordGameStart(game.analyticsId);
           break;
         case "shy:game-progress":
-          if (typeof data.questionId === "string") progressRef.current.questionId = data.questionId;
+          if (typeof data.questionId === "string") {
+            progressRef.current.questionId = data.questionId;
+            if (!seenQuestionsRef.current.has(data.questionId)) {
+              seenQuestionsRef.current.add(data.questionId);
+              recordRunProgress("game3", seenQuestionsRef.current.size, game.total);
+            }
+          }
           break;
         case "shy:game-complete":
           if (progressRef.current.complete
@@ -70,6 +80,7 @@ export function GameFrame({ gameId, onBack }: GameFrameProps) {
             || Object.keys(data.answers).length > MAX_QUESTIONS
             || data.skippedQuestionIds.length > MAX_QUESTIONS) break;
           progressRef.current.complete = true;
+          recordRunProgress("game3", game.total, game.total);
           void submitGameRun(game.analyticsId, { answers: data.answers, skippedQuestionIds: data.skippedQuestionIds });
           break;
       }
@@ -77,7 +88,7 @@ export function GameFrame({ gameId, onBack }: GameFrameProps) {
 
     window.addEventListener("message", handleMessage);
     return () => window.removeEventListener("message", handleMessage);
-  }, [game.analyticsId, leave]);
+  }, [game.analyticsId, game.total, leave]);
 
   return (
     <main className="relative min-h-screen bg-cream">

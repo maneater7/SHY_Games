@@ -1,6 +1,7 @@
 import { ArrowRight, Info } from "lucide-react";
 import { Character } from "@/components/Character";
 import { CapybaraCard } from "@/components/myth-or-fact/CapybaraCard";
+import { useGameProgress, type GameProgress, type ProgressGameId } from "@/lib/localProgress";
 import "./games-hub.css";
 
 export type GameId = "game2" | "game3" | "game4" | "dass21";
@@ -95,7 +96,46 @@ function GameCharacter({ gameId }: { gameId: GameId }) {
   return <ThoughtfulHuman />;
 }
 
+function progressTone(ratio: number): { fill: string; cheer: string } {
+  if (ratio >= 1) return { fill: "var(--progress-done)", cheer: "Finished — replay anytime" };
+  if (ratio >= 0.67) return { fill: "var(--progress-late)", cheer: "Almost there" };
+  if (ratio > 0) return { fill: "var(--progress-early)", cheer: "Nice start — keep going" };
+  return { fill: "var(--progress-early)", cheer: "Press play when you're ready" };
+}
+
+function CardProgress({ gameId, title }: { gameId: ProgressGameId; title: string }) {
+  const progress: GameProgress | null = useGameProgress(gameId);
+  const completed = progress?.completed ?? 0;
+  const total = progress?.total ?? 1;
+  const ratio = total > 0 ? Math.min(completed / total, 1) : 0;
+  const tone = progressTone(ratio);
+
+  return (
+    <div className="lobby-progress">
+      <div className="lobby-progress-copy">
+        <span>{tone.cheer}</span>
+        {completed > 0 && <span>{completed} of {total} done</span>}
+      </div>
+      <div
+        role="progressbar"
+        aria-label={`${title} progress`}
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={completed}
+        className="lobby-progress-track"
+      >
+        <span className="lobby-progress-fill" style={{ width: `${ratio * 100}%`, background: tone.fill }} />
+      </div>
+    </div>
+  );
+}
+
 function GameCard({ game, index, onSelect }: { game: GameDefinition; index: number; onSelect: () => void }) {
+  const progress = useGameProgress(game.id as ProgressGameId);
+  const started = (progress?.completed ?? 0) > 0;
+  const finished = progress ? progress.completed >= progress.total : false;
+  const playLabel = finished ? "Play again" : started ? "Continue" : "Play";
+
   const scene = (
     <div className="lobby-card-scene" aria-hidden="true">
       <span className="lobby-scene-ring" />
@@ -115,13 +155,18 @@ function GameCard({ game, index, onSelect }: { game: GameDefinition; index: numb
       </div>
       <h3>{game.title}</h3>
       <p>{game.description}</p>
+      {game.id === "dass21" ? (
+        <p className="lobby-progress-note">Private check-in — your answers stay in memory on this device and nothing is kept.</p>
+      ) : (
+        <CardProgress gameId={game.id} title={game.title} />
+      )}
       <div className="lobby-card-bottom">
         <span>
           {game.topic}
           <small>{game.duration} · at your pace</small>
         </span>
         <span className="lobby-play">
-          {game.available ? "Play" : "Soon"}
+          {game.available ? playLabel : "Soon"}
           {game.available && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
         </span>
       </div>

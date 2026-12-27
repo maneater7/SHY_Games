@@ -3,6 +3,7 @@ export const colors = {
   lavender: "#B9A5F5",
   "soft-pink": "#F7B8D0",
   peach: "#FFE0A8",
+  tangerine: "#FF9E5C",
   cream: "#FFF8ED",
   ink: "#2B2350",
   sky: "#C9F7F4",

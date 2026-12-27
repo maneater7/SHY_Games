@@ -17,6 +17,19 @@
 .dass-lede, .dass-disclaimer, .dass-support-note { max-width: 570px; margin: 0 auto 1.4rem; color: #534970; line-height: 1.6; font-weight: 600; }
 .dass-privacy, .dass-support { display: grid; gap: .35rem; max-width: 570px; margin: 1.4rem auto; padding: 1rem; border: 2px solid #2b2350; border-radius: 16px; background: #bff4f0; text-align: left; }
 .dass-privacy span, .dass-support span { font-size: .9rem; line-height: 1.45; }
+
+.dass-severity { justify-self: center; padding: .2rem .55rem; border: 1.5px solid #2b2350; border-radius: 999px; font-size: .62rem; font-style: normal; font-weight: 850; letter-spacing: .04em; text-transform: uppercase; }
+.dass-severity-normal { background: #9be7a0; }
+.dass-severity-mild { background: #ffd45c; }
+.dass-severity-moderate { background: #ff9e5c; }
+.dass-severity-severe { background: #f7b8d0; }
+.dass-severity-extreme { background: #ff8f80; }
+.dass-escalate { display: grid; gap: .55rem; max-width: 570px; margin: 1.4rem auto; padding: 1.1rem; border: 3px solid #2b2350; border-radius: 16px; background: #ffe0a8; text-align: left; box-shadow: 3px 3px 0 #2b2350; }
+.dass-escalate strong { display: flex; align-items: center; gap: .45rem; }
+.dass-escalate span { font-size: .9rem; line-height: 1.5; }
+.dass-escalate .dass-support-link { justify-self: start; margin-top: .25rem; text-decoration: none; }
+.dass-escalate .dass-escalate-note { color: #534970; font-size: .78rem; font-weight: 650; }
+
 .dass-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: .8rem; margin-top: 1.5rem; }
 .dass-progress-row { display: flex; justify-content: space-between; gap: 1rem; color: #6b6385; font-size: .8rem; font-weight: 850; }
 .dass-progress { height: 12px; margin: .7rem 0 2rem; border: 2px solid #2b2350; border-radius: 999px; overflow: hidden; background: #e9ddfb; }
