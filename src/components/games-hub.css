@@ -7,6 +7,7 @@
 .lobby-bg-token { position: absolute; right: 4%; top: 60%; font-size: 180px; font-weight: 950; color: #b9a5f52b; transform: rotate(15deg); }
 .lobby-header, .lobby-main, .lobby-footer { width: min(1120px, calc(100% - 3rem)); margin-inline: auto; }
 .lobby-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.85rem 0; border-bottom: 2px solid #2b235025; }
+.lobby-back-home { color: #2b2350; font-size: .72rem; font-weight: 900; text-decoration: none; white-space: nowrap; }.lobby-back-home:hover { color: #6c4db2; text-decoration: underline; }
 .lobby-wordmark { display: flex; align-items: center; gap: 0.8rem; }
 .lobby-logo { width: 46px; height: 46px; object-fit: contain; }
 .lobby-wordmark > span { display: grid; min-width: 78px; height: 55px; place-items: center; border: 3px solid #2b2350; border-radius: 17px; background: #b9a5f5; box-shadow: 3px 3px 0 #2b2350; font-size: 1.7rem; font-weight: 950; letter-spacing: -0.07em; transform: rotate(-4deg); }
@@ -65,15 +66,7 @@
 .lobby-card-meta > span:last-child { color: #236139; }
 .lobby-card-copy h3 { margin: 0 0 0.6rem; font-size: clamp(1.05rem, 1.8vw, 1.35rem); font-weight: 900; line-height: 1.15; letter-spacing: -0.035em; }
 .lobby-card-copy > p { margin-bottom: 1rem; color: #65567d; font-size: 0.77rem; line-height: 1.55; }
-
-.lobby-progress { margin: 0.2rem 0 0.9rem; --progress-early: #ff9e5c; --progress-late: #ffd45c; --progress-done: #6fcb87; }
-.lobby-progress-copy { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-bottom: 0.3rem; font-size: 0.62rem; font-weight: 850; }
-.lobby-progress-copy > span:last-child { color: #65567d; font-size: 0.58rem; font-weight: 700; white-space: nowrap; }
-.lobby-progress-track { display: block; height: 14px; padding: 2px; border: 2px solid #2b2350; border-radius: 999px; background: #fffdf7; box-shadow: 2px 2px 0 #2b2350; }
-.lobby-progress-fill { display: block; height: 100%; min-width: 0; border-radius: 999px; transition: width 400ms ease, background 400ms ease; }
-.lobby-progress-fill:not([style*="width: 0%"]) { border: 1.5px solid #2b2350; }
-.lobby-progress-note { margin: 0.2rem 0 0.9rem; padding: 0.45rem 0.6rem; border: 2px dashed #8e7ea8; border-radius: 10px; color: #65567d; font-size: 0.6rem; font-weight: 650; line-height: 1.45; }
-
+.lobby-progress { margin: .2rem 0 .9rem; --progress-early: #ff9e5c; --progress-late: #ffd45c; --progress-done: #6fcb87; }.lobby-progress-copy { display: flex; justify-content: space-between; gap: .5rem; margin-bottom: .3rem; font-size: .62rem; font-weight: 850; }.lobby-progress-copy > span:last-child { color: #65567d; font-size: .58rem; }.lobby-progress-track { display: block; height: 14px; padding: 2px; border: 2px solid #2b2350; border-radius: 999px; background: #fffdf7; box-shadow: 2px 2px 0 #2b2350; }.lobby-progress-fill { display: block; height: 100%; border-radius: 999px; transition: width 400ms ease, background 400ms ease; }.lobby-progress-note { margin: .2rem 0 .9rem; padding: .45rem .6rem; border: 2px dashed #8e7ea8; border-radius: 10px; color: #65567d; font-size: .6rem; line-height: 1.45; }
 .lobby-card-bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.6rem; margin-top: auto; }
 .lobby-card-bottom > span:first-child { font-size: 0.62rem; font-weight: 800; }
 .lobby-card-bottom small { display: block; margin-top: 0.25rem; color: #65567d; font-size: 0.61rem; font-weight: 650; }

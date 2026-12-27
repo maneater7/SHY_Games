@@ -109,25 +109,7 @@ function CardProgress({ gameId, title }: { gameId: ProgressGameId; title: string
   const total = progress?.total ?? 1;
   const ratio = total > 0 ? Math.min(completed / total, 1) : 0;
   const tone = progressTone(ratio);
-
-  return (
-    <div className="lobby-progress">
-      <div className="lobby-progress-copy">
-        <span>{tone.cheer}</span>
-        {completed > 0 && <span>{completed} of {total} done</span>}
-      </div>
-      <div
-        role="progressbar"
-        aria-label={`${title} progress`}
-        aria-valuemin={0}
-        aria-valuemax={total}
-        aria-valuenow={completed}
-        className="lobby-progress-track"
-      >
-        <span className="lobby-progress-fill" style={{ width: `${ratio * 100}%`, background: tone.fill }} />
-      </div>
-    </div>
-  );
+  return <div className="lobby-progress"><div className="lobby-progress-copy"><span>{tone.cheer}</span>{completed > 0 && <span>{completed} of {total} done</span>}</div><div role="progressbar" aria-label={`${title} progress`} aria-valuemin={0} aria-valuemax={total} aria-valuenow={completed} className="lobby-progress-track"><span className="lobby-progress-fill" style={{ width: `${ratio * 100}%`, background: tone.fill }} /></div></div>;
 }
 
 function GameCard({ game, index, onSelect }: { game: GameDefinition; index: number; onSelect: () => void }) {
@@ -135,7 +117,6 @@ function GameCard({ game, index, onSelect }: { game: GameDefinition; index: numb
   const started = (progress?.completed ?? 0) > 0;
   const finished = progress ? progress.completed >= progress.total : false;
   const playLabel = finished ? "Play again" : started ? "Continue" : "Play";
-
   const scene = (
     <div className="lobby-card-scene" aria-hidden="true">
       <span className="lobby-scene-ring" />
@@ -155,11 +136,7 @@ function GameCard({ game, index, onSelect }: { game: GameDefinition; index: numb
       </div>
       <h3>{game.title}</h3>
       <p>{game.description}</p>
-      {game.id === "dass21" ? (
-        <p className="lobby-progress-note">Private check-in — your answers stay in memory on this device and nothing is kept.</p>
-      ) : (
-        <CardProgress gameId={game.id} title={game.title} />
-      )}
+      {game.id === "dass21" ? <p className="lobby-progress-note">Private check-in — your answers stay in memory on this device and nothing is kept.</p> : <CardProgress gameId={game.id as ProgressGameId} title={game.title} />}
       <div className="lobby-card-bottom">
         <span>
           {game.topic}
@@ -206,6 +183,7 @@ export function GamesHub({ onSelectGame }: GamesHubProps) {
       </div>
 
       <header className="lobby-header">
+        <a href="/" className="lobby-back-home">← SHY home</a>
         <div className="lobby-wordmark">
           <img src="/tuki_logo.png" alt="SHY - Sexual Health for Youth" className="lobby-logo" />
           <div>
