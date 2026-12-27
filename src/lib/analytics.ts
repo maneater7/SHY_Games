@@ -60,7 +60,7 @@ export function recordGameStart(gameId: AnalyticsGameId) {
 
 export async function submitGameRun(gameId: AnalyticsGameId, run: GameRun): Promise<SubmissionStatus> {
   const id = runId;
-  if (saved.has(id)) return "submitted";
+  if (saved.has(id) || !currentPlayer()) return "submitted";
   pending.set(id, () => saveBoothRun(id, gameId, run.answers, run.skippedQuestionIds, run.retriedQuestionIds ?? []));
   await retryResults();
   return pending.has(id) ? "failed" : "submitted";

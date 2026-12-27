@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { ArrowLeft, CheckCircle2, ChevronRight, Send, ShieldAlert, UserRound } from "lucide-react";
-import { addReply, readCases, updateCase, useCases, type MockCase } from "./mockCases";
+import { addReply, updateCase, useCases, type MockCase } from "./mockCases";
 import "./staff-dashboard.css";
 
 type StaffRole = "doctor" | "peer";
