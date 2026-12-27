@@ -1,45 +1,33 @@
 import { useMemo, useState } from "react";
-import { ArrowLeft, CheckCircle2, ChevronRight, ShieldAlert, UserRound } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ChevronRight, Send, ShieldAlert, UserRound } from "lucide-react";
+import { addReply, updateCase, useCases, type MockCase } from "./mockCases";
 import "./staff-dashboard.css";
 
 type StaffRole = "doctor" | "peer";
 
-interface CaseItem {
-  id: string;
-  source: "Games/DASS" | "Chatbot";
-  status: "New" | "In progress";
-  ageBand: "18+";
-  summary: string;
-  lastMessage: string;
-  time: string;
+const STATUS_LABEL: Record<string, string> = {
+  Open: "Open",
+  Assigned: "Assigned",
+  Replied: "Replied",
+  Referred: "Referred",
+  Closed: "Closed",
+};
+
+function statusClass(status: string): string {
+  return `staff-case-status status-${status.toLowerCase()}`;
 }
 
-const mockCases: CaseItem[] = [
-  {
-    id: "CASE-024",
-    source: "Games/DASS",
-    status: "New",
-    ageBand: "18+",
-    summary: "Student requested support after an optional wellbeing check-in.",
-    lastMessage: "I would like to understand what support is available.",
-    time: "12 min ago",
-  },
-  {
-    id: "CASE-019",
-    source: "Chatbot",
-    status: "In progress",
-    ageBand: "18+",
-    summary: "Student asked for a human response about a relationship concern.",
-    lastMessage: "Thank you for listening.",
-    time: "Yesterday",
-  },
-];
+function queueFor(role: StaffRole, cases: MockCase[]): MockCase[] {
+  if (role === "peer") return cases.filter((c) => c.source === "Chatbot" && !c.referred && c.status !== "Closed");
+  return cases.filter((c) => (c.source === "Games/DASS" || c.referred) && c.status !== "Closed");
+}
 
 export default function StaffDashboard({ role }: { role: StaffRole }) {
+  const cases = useCases();
+  const queue = useMemo(() => queueFor(role, cases), [role, cases]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [doctorQueue, setDoctorQueue] = useState<CaseItem[]>([]);
   const [reviewOpen, setReviewOpen] = useState(false);
-  const selected = useMemo(() => mockCases.find((item) => item.id === selectedId), [selectedId]);
+  const selected = useMemo(() => cases.find((item) => item.id === selectedId), [cases, selectedId]);
   const title = role === "doctor" ? "Doctor workspace" : "Peer Advocate workspace";
   const subtitle = role === "doctor"
     ? "Review consented cases and provide qualified support."
@@ -65,62 +53,122 @@ export default function StaffDashboard({ role }: { role: StaffRole }) {
                 <h1>{title}</h1>
                 <p>{subtitle}</p>
               </div>
-              <div className="staff-metric"><strong>{mockCases.length}</strong><span>open cases</span></div>
+              <div className="staff-metric"><strong>{queue.length}</strong><span>open cases</span></div>
             </section>
             <div className="staff-boundary">
               <ShieldAlert size={18} aria-hidden="true" />
               <span>Only information covered by student consent is shown. Every case keeps its escalation source.</span>
             </div>
             <section className="staff-list" aria-labelledby="case-list-title">
-              <div className="staff-list-heading"><h2 id="case-list-title">Case queue</h2><span>Newest first</span></div>
-            {mockCases.map((item) => (
+              <div className="staff-list-heading">
+                <h2 id="case-list-title">Case queue</h2>
+                <span>{role === "peer" ? "Chatbot escalations" : "Games/DASS + referred cases"}</span>
+              </div>
+              {queue.length === 0 && <p className="staff-empty">No open cases in this queue.</p>}
+              {queue.map((item) => (
                 <button className="staff-case" key={item.id} type="button" onClick={() => setSelectedId(item.id)}>
-                  <div className="staff-case-top"><span className={`staff-source source-${item.source === "Chatbot" ? "chat" : "dass"}`}>{item.source}</span><span>{item.time}</span></div>
-                  <div className="staff-case-body"><div><h3>{item.id}</h3><span className={`staff-case-status status-${item.status === "New" ? "new" : "progress"}`}>{item.status}</span><p>{item.summary}</p><small>Last message: “{item.lastMessage}”</small></div><ChevronRight size={22} aria-hidden="true" /></div>
+                  <div className="staff-case-top">
+                    <span className={`staff-source source-${item.source === "Chatbot" ? "chat" : "dass"}`}>
+                      {item.referred ? `Referred · ${item.source}` : item.source}
+                    </span>
+                    <span>{item.time}</span>
+                  </div>
+                  <div className="staff-case-body">
+                    <div>
+                      <h3>{item.id}</h3>
+                      <span className={statusClass(item.status)}>{STATUS_LABEL[item.status]}</span>
+                      <p>{item.summary}</p>
+                      <small>Last message: “{item.messages[item.messages.length - 1]?.text}”</small>
+                    </div>
+                    <ChevronRight size={22} aria-hidden="true" />
+                  </div>
                 </button>
               ))}
             </section>
-            {role === "peer" && doctorQueue.length > 0 && (
-              <section className="staff-review-queue" aria-labelledby="doctor-queue-title">
-                <div className="staff-list-heading"><h2 id="doctor-queue-title">Doctor escalation queue</h2><span>Awaiting doctor review</span></div>
-                {doctorQueue.map((item) => (
-                  <article className="staff-review-card" key={`doctor-${item.id}`}>
-                    <div><span className="staff-source source-dass">Escalated from {item.source}</span><h3>{item.id} · Awaiting doctor</h3><p>Source-labelled case is ready for medical review.</p></div>
-                    <button className="staff-review-actions" type="button" onClick={() => setSelectedId(item.id)}>Open case</button>
-                  </article>
-                ))}
-              </section>
-            )}
             {role === "doctor" && <DoctorReviewQueue onOpen={() => setReviewOpen(true)} />}
           </>
         ) : (
-          <CaseDetail role={role} item={selected} onBack={() => setSelectedId(null)} onEscalate={(item) => { setDoctorQueue((queue) => queue.some((entry) => entry.id === item.id) ? queue : [...queue, item]); setSelectedId(null); }} />
+          <CaseDetail role={role} item={selected} onBack={() => setSelectedId(null)} />
         )}
       </main>
     </div>
   );
 }
 
-function CaseDetail({ role, item, onBack, onEscalate }: { role: StaffRole; item: CaseItem; onBack: () => void; onEscalate: (item: CaseItem) => void }) {
-  const [reviewed, setReviewed] = useState(false);
-  const [escalated, setEscalated] = useState(false);
+function CaseDetail({ role, item, onBack }: { role: StaffRole; item: MockCase; onBack: () => void }) {
+  const [draft, setDraft] = useState("");
+  const [escalated, setEscalated] = useState(item.referred);
+  const sendReply = () => {
+    if (!draft.trim()) return;
+    addReply(item.id, draft);
+    setDraft("");
+  };
+  const escalate = () => {
+    updateCase(item.id, { status: "Referred", referred: true });
+    setEscalated(true);
+  };
+  const closeCase = () => {
+    updateCase(item.id, { status: "Closed" });
+    onBack();
+  };
+  const status = item.status;
+
   return (
     <section className="staff-detail">
       <button className="staff-back" type="button" onClick={onBack}><ArrowLeft size={17} /> Back to queue</button>
       <div className="staff-detail-header">
-        <div><span className={`staff-source source-${item.source === "Chatbot" ? "chat" : "dass"}`}>{item.source}</span><h1>{item.id}</h1><p>Consent recorded · Adult student · Pseudonymous case</p></div>
-        <span className="staff-status">{reviewed ? "Reviewed" : item.status}</span>
+        <div>
+          <span className={`staff-source source-${item.source === "Chatbot" ? "chat" : "dass"}`}>
+            {item.referred ? `Referred · ${item.source}` : item.source}
+          </span>
+          <h1>{item.id}</h1>
+          <p>Consent recorded · Adult student · Pseudonymous case</p>
+        </div>
+        <span className="staff-status">{STATUS_LABEL[status]}</span>
       </div>
       <div className="staff-grid">
-        <article className="staff-panel"><h2>Case details</h2><div className="staff-consent">Source: Escalated from {item.source}<br />Identity: protected case account<br />Age gate: 18+<br />Status: {reviewed ? "Reviewed" : item.status}</div><p className="staff-case-note">Only the information covered by the student’s consent is available in this case.</p></article>
-        <article className="staff-panel"><h2>{item.id}</h2><p className="staff-chat-label">Case chat · {item.source}</p><div className="staff-message student-message">{item.lastMessage}</div><div className="staff-message staff-message">Thanks for reaching out. We can talk through what support would feel helpful.</div><textarea className="staff-reply" placeholder="Write a supportive reply…" aria-label="Write a reply" /><button className="staff-action" type="button" onClick={() => setReviewed(true)}>{role === "doctor" ? "Send doctor response" : "Send peer response"}</button></article>
+        <article className="staff-panel">
+          <h2>Case details</h2>
+          <div className="staff-consent">
+            Source: {item.referred ? `Escalated by peer advocate · from ${item.source}` : `Direct from ${item.source}`}<br />
+            Identity: protected case account<br />
+            Age gate: 18+<br />
+            Status: {STATUS_LABEL[status]}
+          </div>
+          <p className="staff-case-note">Only the information covered by the student’s consent is available in this case.</p>
+        </article>
+        <article className="staff-panel">
+          <h2>{item.id}</h2>
+          <p className="staff-chat-label">Case chat · {item.source}</p>
+          {item.messages.map((message, index) => (
+            <div key={index} className={`staff-message ${message.sender === "student" ? "student-message" : ""}`}>
+              {message.text}
+            </div>
+          ))}
+          {status !== "Closed" && (
+            <>
+              <textarea
+                className="staff-reply"
+                placeholder="Write a supportive reply…"
+                aria-label="Write a reply"
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+              />
+              <button className="staff-action" type="button" onClick={sendReply} disabled={!draft.trim()}>
+                <Send size={16} aria-hidden="true" /> {role === "doctor" ? "Send doctor response" : "Send peer response"}
+              </button>
+            </>
+          )}
+        </article>
       </div>
       <div className="staff-actions">
-        <button className={reviewed ? "staff-secondary is-complete" : "staff-secondary"} type="button" onClick={() => setReviewed(true)} disabled={reviewed}>
-          <CheckCircle2 size={17} /> {reviewed ? "Reviewed" : "Mark reviewed"}
-        </button>
-        {role === "peer" && (
-            <button className={escalated ? "staff-escalate is-complete" : "staff-escalate"} type="button" onClick={() => { setEscalated(true); onEscalate(item); }} disabled={escalated}>
+        {status !== "Closed" && (
+          <button className="staff-secondary" type="button" onClick={closeCase}>
+            <CheckCircle2 size={17} /> Close case
+          </button>
+        )}
+        {role === "peer" && status !== "Closed" && (
+          <button className={escalated ? "staff-escalate is-complete" : "staff-escalate"} type="button" onClick={escalate} disabled={escalated}>
             <CheckCircle2 size={17} /> {escalated ? "Escalated to doctor" : "Escalate to doctor"}
           </button>
         )}

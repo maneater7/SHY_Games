@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, HeartHandshake, ShieldCheck, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, HeartHandshake, LifeBuoy, ShieldCheck, Trash2 } from "lucide-react";
 import { dassQuestions, type DassAnswer } from "@/data/dass21Questions";
+import { SUBSCALE_LABELS, hasElevatedSubscale, severityFor, type DassScores, type DassSubscale } from "@/data/dass21Scoring";
+import { PEER_ADVOCATE_URL } from "@/config/supportResources";
 import "./dass21.css";
 
 type Phase = "welcome" | "question" | "result" | "declined";
-type Scores = { depression: number; anxiety: number; stress: number };
+const SUBSCALES = Object.keys(SUBSCALE_LABELS) as DassSubscale[];
 
 const scale: { value: DassAnswer; label: string }[] = [
   { value: 0, label: "Never" },
@@ -19,8 +21,8 @@ export function Dass21Game({ onExitToHub }: { onExitToHub?: () => void }) {
   const [answers, setAnswers] = useState<Partial<Record<number, DassAnswer>>>({});
   const question = dassQuestions[index];
 
-  const scores = useMemo<Scores>(() => {
-    const raw: Scores = { depression: 0, anxiety: 0, stress: 0 };
+  const scores = useMemo<DassScores>(() => {
+    const raw: DassScores = { depression: 0, anxiety: 0, stress: 0 };
     for (const item of dassQuestions) {
       const answer = answers[item.id];
       if (answer !== undefined) raw[item.subscale] += answer;
@@ -133,14 +135,34 @@ export function Dass21Game({ onExitToHub }: { onExitToHub?: () => void }) {
             <h1>Thanks for checking in.</h1>
             <p className="dass-disclaimer">This is a self-check, not a diagnosis. A qualified professional can help you understand what you are experiencing.</p>
             <div className="dass-results">
-              <div><span>Depression</span><strong>{scores.depression}</strong></div>
-              <div><span>Anxiety</span><strong>{scores.anxiety}</strong></div>
-              <div><span>Stress</span><strong>{scores.stress}</strong></div>
+              {SUBSCALES.map((subscale) => {
+                const severity = severityFor(subscale, scores[subscale]);
+                return (
+                  <div key={subscale}>
+                    <span>{SUBSCALE_LABELS[subscale]}</span>
+                    <strong>{scores[subscale]}</strong>
+                    <em className={`dass-severity dass-severity-${severity === "Extremely Severe" ? "extreme" : severity.toLowerCase()}`}>{severity}</em>
+                  </div>
+                );
+              })}
             </div>
-            <div className="dass-support">
-              <strong>If this result worries you</strong>
-              <span>Reach out to a qualified professional or trusted support service. If you are in immediate danger, contact emergency services.</span>
-            </div>
+            {hasElevatedSubscale(scores) ? (
+              <div className="dass-escalate" role="note">
+                <strong><LifeBuoy size={18} aria-hidden="true" /> This score may be worth talking through with someone.</strong>
+                <span>You can keep this private — nothing was sent or saved beyond this device. If you choose human support, SHY will ask for sign-up and your consent first; nothing is shared automatically.</span>
+                {PEER_ADVOCATE_URL && (
+                  <a className="dass-primary dass-support-link" href={PEER_ADVOCATE_URL} target="_blank" rel="noopener noreferrer">
+                    Talk to a SHY advocate <ArrowRight size={18} aria-hidden="true" />
+                  </a>
+                )}
+                <span className="dass-escalate-note">If you are in immediate danger, contact emergency support or a trusted professional.</span>
+              </div>
+            ) : (
+              <div className="dass-support">
+                <strong>If this result worries you</strong>
+                <span>Reach out to a qualified professional or trusted support service. If you are in immediate danger, contact emergency services.</span>
+              </div>
+            )}
             <div className="dass-actions">
               <button className="dass-secondary" type="button" onClick={clearAndExit}><Trash2 size={16} /> Clear and close</button>
               <button className="dass-primary" type="button" onClick={onExitToHub}>Back to Dashboard <ArrowLeft size={18} /></button>

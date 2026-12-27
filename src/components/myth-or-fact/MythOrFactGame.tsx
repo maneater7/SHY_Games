@@ -14,6 +14,7 @@ import {
   saveLatestScore,
 } from "@/lib/mythOrFactScore";
 import { beginAnalyticsSession, recordGameExit, recordGameStart, submitGameRun } from "@/lib/analytics";
+import { recordRunProgress } from "@/lib/localProgress";
 import "./myth-or-fact.css";
 
 const ANALYTICS_ID = "myth-or-fact";
@@ -361,6 +362,14 @@ export default function MythOrFactGame({ onComplete, onExitToHub }: MythOrFactGa
     void submitGameRun(ANALYTICS_ID, { answers: state.answers, skippedQuestionIds: state.skippedQuestionIds });
     onComplete?.(result);
   }, [onComplete, state]);
+
+  useEffect(() => {
+    if (state.phase === "welcome") return;
+    const completed = state.phase === "complete"
+      ? questions.length
+      : Object.keys(state.answers).length + state.skippedQuestionIds.length;
+    recordRunProgress("game2", completed, questions.length);
+  }, [state]);
 
   const startGame = () => {
     savedCompletion.current = false;

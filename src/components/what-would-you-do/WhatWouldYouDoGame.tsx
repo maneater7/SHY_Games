@@ -6,6 +6,7 @@ import { badge, chip, optionCard, optionTones, panel, primaryButton, secondaryBu
 import { scenarios, type Mood, type Scenario, type ScenarioOption } from "@/data/whatWouldYouDoScenarios";
 import { createInitialState, gameReducer, scenarioAt, summarize, type GameState } from "@/game/whatWouldYouDoState";
 import { beginAnalyticsSession, recordGameExit, recordGameStart, submitGameRun } from "@/lib/analytics";
+import { recordRunProgress } from "@/lib/localProgress";
 import { CastLineup, SceneArt } from "./Scenes";
 import "./what-would-you-do.css";
 
@@ -419,6 +420,14 @@ export function WhatWouldYouDoGame({ onExitToHub }: WhatWouldYouDoGameProps) {
       retriedQuestionIds: state.retried,
     });
   }, [phase.name, state.firstChoices, state.skipped, state.retried]);
+
+  useEffect(() => {
+    if (phase.name === "welcome") return;
+    const completed = phase.name === "complete"
+      ? TOTAL
+      : scenarios.filter((scenario) => state.firstChoices[scenario.id] !== undefined || state.skipped.includes(scenario.id)).length;
+    recordRunProgress("game4", completed, TOTAL);
+  }, [phase.name, state.firstChoices, state.skipped]);
 
   const start = () => {
     submittedRef.current = false;

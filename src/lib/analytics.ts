@@ -54,14 +54,30 @@ export async function retryResults() {
 
 export function recordGameStart(gameId: AnalyticsGameId) {
   runId = crypto.randomUUID();
-  if (localBoothPreview || !currentPlayer()) return Promise.resolve<SubmissionStatus>("submitted");
-  return call("record_booth_start", { p_game_id: gameId, p_token: currentPlayer()!.token });
+  if (localBoothPreview) return Promise.resolve<SubmissionStatus>("submitted");
+  if (currentPlayer()) {
+    return call("record_booth_start", { p_game_id: gameId, p_token: currentPlayer()!.token });
+  }
+  return call("record_game_start", { p_game_id: gameId, p_session_id: runId });
 }
 
 export async function submitGameRun(gameId: AnalyticsGameId, run: GameRun): Promise<SubmissionStatus> {
   const id = runId;
   if (saved.has(id)) return "submitted";
-  pending.set(id, () => saveBoothRun(id, gameId, run.answers, run.skippedQuestionIds, run.retriedQuestionIds ?? []));
+  pending.set(id, () => {
+    if (currentPlayer()) {
+      return saveBoothRun(id, gameId, run.answers, run.skippedQuestionIds, run.retriedQuestionIds ?? []);
+    }
+    return call("submit_game_run", {
+      p_game_id: gameId,
+      p_answers: Object.entries(run.answers).map(([question_id, option_id]) => ({ question_id, option_id })),
+      p_skipped_question_ids: run.skippedQuestionIds,
+      p_retried_question_ids: run.retriedQuestionIds ?? [],
+      p_session_id: id,
+    }).then((status) => {
+      if (status !== "submitted") throw new Error("Anonymous results could not be saved.");
+    });
+  });
   await retryResults();
   return pending.has(id) ? "failed" : "submitted";
 }
