@@ -163,6 +163,14 @@ export function Dass21Game({ onExitToHub }: { onExitToHub?: () => void }) {
                 <span>Reach out to a qualified professional or trusted support service. If you are in immediate danger, contact emergency services.</span>
               </div>
             )}
+            <section className="dass-chat-support" aria-labelledby="dass-support-heading">
+              <strong id="dass-support-heading"><LifeBuoy size={18} aria-hidden="true" /> Need someone to talk to?</strong>
+              <span>Your DASS-21 responses and result remain in memory on this device. They are not included in ordinary game analytics. If you choose support, SHY will show what would be shared and ask for consent first.</span>
+              <div className="dass-chat-links">
+                <a className="dass-primary" href="/support/case?role=peer">Talk to a peer advocate <ArrowRight size={17} /></a>
+                <a className="dass-secondary" href="/support/case?role=doctor">Talk to a doctor <ArrowRight size={17} /></a>
+              </div>
+            </section>
             <div className="dass-actions">
               <button className="dass-secondary" type="button" onClick={clearAndExit}><Trash2 size={16} /> Clear and close</button>
               <button className="dass-primary" type="button" onClick={onExitToHub}>Back to Dashboard <ArrowLeft size={18} /></button>
@@ -170,6 +178,7 @@ export function Dass21Game({ onExitToHub }: { onExitToHub?: () => void }) {
           </section>
         )}
       </main>
+      <a className="dass-chat-fab" href="/chat" aria-label="Open Ask SHY chatbot"><LifeBuoy size={17} /> Ask SHY · Chatbot</a>
     </div>
   );
 }

@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import type { GameId } from "@/components/GamesHub";
 import { beginAnalyticsSession, recordGameExit, recordGameStart, submitGameRun, type AnalyticsGameId } from "@/lib/analytics";
 import { recordRunProgress } from "@/lib/localProgress";
+import { SupportPanel } from "@/components/game/SupportPanel";
 
 const gameSources: Record<Extract<GameId, "game3">, { src: string; title: string; analyticsId: AnalyticsGameId; total: number }> = {
   game3: {
@@ -32,6 +33,7 @@ const isFlagRecord = (value: unknown): value is Record<string, string> =>
 export function GameFrame({ gameId, onBack }: GameFrameProps) {
   const game = gameSources[gameId];
   const frameRef = useRef<HTMLIFrameElement>(null);
+  const [complete, setComplete] = useState(false);
   const progressRef = useRef<{ questionId: string | null; complete: boolean }>({ questionId: null, complete: false });
   const seenQuestionsRef = useRef<Set<string>>(new Set());
 
@@ -61,6 +63,7 @@ export function GameFrame({ gameId, onBack }: GameFrameProps) {
           break;
         case "shy:game-start":
           progressRef.current = { questionId: null, complete: false };
+          setComplete(false);
           seenQuestionsRef.current = new Set();
           void recordGameStart(game.analyticsId);
           break;
@@ -80,6 +83,7 @@ export function GameFrame({ gameId, onBack }: GameFrameProps) {
             || Object.keys(data.answers).length > MAX_QUESTIONS
             || data.skippedQuestionIds.length > MAX_QUESTIONS) break;
           progressRef.current.complete = true;
+          setComplete(true);
           recordRunProgress("game3", game.total, game.total);
           void submitGameRun(game.analyticsId, { answers: data.answers, skippedQuestionIds: data.skippedQuestionIds });
           break;
@@ -107,6 +111,7 @@ export function GameFrame({ gameId, onBack }: GameFrameProps) {
         sandbox="allow-scripts allow-same-origin"
         className="block min-h-screen w-full border-0"
       />
+      {complete && <div className="mx-auto max-w-3xl px-5 pb-10"><SupportPanel /></div>}
     </main>
   );
 }

@@ -1,6 +1,5 @@
-import { LifeBuoy, UserRound } from "lucide-react";
-import { PEER_ADVOCATE_URL, supportResources } from "@/config/supportResources";
-import { panel, primaryButton } from "@/components/game/ui";
+import { ArrowRight, LifeBuoy } from "lucide-react";
+import { panel, primaryButton, secondaryButton } from "@/components/game/ui";
 
 export function SupportPanel() {
   return (
@@ -10,39 +9,29 @@ export function SupportPanel() {
           <LifeBuoy className="h-6 w-6" aria-hidden="true" />
         </span>
         <h2 id="support-heading" className="text-xl font-extrabold">
-          Support is close by
+          Need someone to talk to?
         </h2>
       </div>
       <p className="font-semibold leading-relaxed">
-        If you or someone you know feels unsafe or deeply hopeless, it’s okay to reach out to someone you trust, a
-        counsellor, or another qualified support person.
+        Your game results and answers stay private on this device. They are not shown to peers, doctors, or the
+        analytics dashboard.
       </p>
-      {supportResources.length > 0 && (
-        <ul className="space-y-3">
-          {supportResources.map((resource) => (
-            <li key={resource.name} className="rounded-2xl border-2 border-ink bg-cream p-4">
-              <p className="font-extrabold">{resource.name}</p>
-              <p className="text-sm leading-relaxed">{resource.description}</p>
-              {resource.href && (
-                <a
-                  href={resource.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-2 inline-block text-sm font-bold underline underline-offset-4"
-                >
-                  Visit resource
-                </a>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-      {PEER_ADVOCATE_URL && (
-        <a href={PEER_ADVOCATE_URL} target="_blank" rel="noopener noreferrer" className={primaryButton}>
-          <UserRound className="h-5 w-5" aria-hidden="true" />
-          Talk to a SHY Peer Advocate
+      <p className="font-semibold leading-relaxed">
+        You can continue anonymously without sharing your name or email. If you choose support, SHY will show you
+        exactly what would be shared and ask for your consent first. Nothing is sent automatically.
+      </p>
+      <div className="flex flex-wrap gap-3">
+        <a href="/support/case?role=peer" className={primaryButton}>
+          Talk to a peer advocate <ArrowRight className="h-5 w-5" aria-hidden="true" />
         </a>
-      )}
+        <a href="/support/case?role=doctor" className={secondaryButton}>
+          Talk to a doctor <ArrowRight className="h-5 w-5" aria-hidden="true" />
+        </a>
+      </div>
+      <div className="flex flex-wrap gap-3 pt-1">
+        <a href="/games" className={secondaryButton}>Continue privately</a>
+        <a href="/games" className={secondaryButton}>Back to Games Hub</a>
+      </div>
     </section>
   );
 }

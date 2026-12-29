@@ -5,8 +5,10 @@ import {
   CircleHelp,
   ExternalLink,
   HeartHandshake,
+  LifeBuoy,
   MapPin,
   Menu,
+  MessageCircle,
   Play,
   Search,
   ShieldCheck,
@@ -75,8 +77,24 @@ function Footer() {
   );
 }
 
+function ChatWidget() {
+  const [open, setOpen] = useState(false);
+  const [messages, setMessages] = useState<Array<{ role: "shy" | "you"; text: string }>>([
+    { role: "shy", text: "What would you like to explore? Replies are educational examples and stay in this browser." },
+  ]);
+  const prompts = ["STIs and testing", "Consent and boundaries", "Where can I get support?"];
+  const respond = (prompt: string) => {
+    const urgent = /unsafe|danger|crisis/i.test(prompt);
+    setMessages((current) => [...current, { role: "you", text: prompt }, {
+      role: "shy",
+      text: urgent ? "I’m sorry you’re feeling unsafe. Open the crisis support card or contact emergency support if there is immediate danger." : "I can share educational information and help you find a trusted support option. I don’t diagnose or replace a qualified professional.",
+    }]);
+  };
+  return <><button className="chat-fab" type="button" onClick={() => setOpen(true)} aria-label="Open Ask SHY chatbot"><MessageCircle size={18} /> Ask SHY · Chatbot</button>{open && <aside className="chat-widget" role="dialog" aria-modal="true" aria-labelledby="chat-widget-title"><div className="chat-widget-header"><div><strong id="chat-widget-title">Ask SHY</strong><small>Chatbot · Scripted demo</small></div><button type="button" onClick={() => setOpen(false)} aria-label="Close chatbot"><X size={18} /></button></div><div className="chat-widget-log" aria-live="polite">{messages.map((message, index) => <p className={`chat-widget-bubble ${message.role === "you" ? "is-you" : ""}`} key={`${message.role}-${index}`}>{message.text}</p>)}</div><div className="chat-widget-prompts">{prompts.map((prompt) => <button type="button" key={prompt} onClick={() => respond(prompt)}>{prompt}</button>)}</div><form onSubmit={(event) => { event.preventDefault(); const input = event.currentTarget.elements.namedItem("prompt") as HTMLInputElement; if (input.value.trim()) { respond(input.value.trim()); input.value = ""; } }}><input name="prompt" aria-label="Ask SHY a question" placeholder="Ask a question…" maxLength={180} /><button type="submit">Send</button></form><div className="chat-widget-actions"><a href="/chat">Open full chat</a><a href="/crisis">Safety card</a><button type="button" onClick={() => setMessages([{ role: "shy", text: "What would you like to explore? Replies are educational examples and stay in this browser." }])}>Clear chat</button></div></aside>}</>;
+}
+
 function Layout({ children }: { children: React.ReactNode }) {
-  return <><Header />{children}<Footer /></>;
+  return <><Header />{children}<ChatWidget /><Footer /></>;
 }
 
 function HealthFoundations() {
@@ -155,6 +173,28 @@ function VideosPage() {
   return <Layout><main className="page-main"><div className="page-intro"><p className="eyebrow">Videos</p><h1>Watch, pause, come back later.</h1><p>Short educational explainers with captions and transcripts. No advertising or account required.</p></div><div className="video-grid video-grid-wide">{videos.map((video) => <VideoCard key={video.title} video={video} />)}</div></main></Layout>;
 }
 
+function CrisisPage() {
+  return <Layout><main className="page-main crisis-page"><div className="crisis-card"><LifeBuoy size={32} /><p className="eyebrow">Support now</p><h1>You deserve support and safety.</h1><p>If you are in immediate danger, contact emergency support. For non-emergency help, choose a trusted professional, campus service, or SHY support route.</p><div className="crisis-actions"><a className="button button-primary" href="/support/case">Request an advocate</a><a className="button button-secondary" href="/">Return to a safe page</a></div></div></main></Layout>;
+}
+
+function CasePage() {
+  const [consent, setConsent] = useState(false);
+  const [caseCode, setCaseCode] = useState("");
+  const [studentSignedIn, setStudentSignedIn] = useState(false);
+  const [loginError, setLoginError] = useState("");
+  const supportRole = new URLSearchParams(window.location.search).get("role") === "doctor" ? "doctor" : "peer";
+  const supportLabel = supportRole === "doctor" ? "doctor" : "peer advocate";
+  const generate = () => { if (consent) setCaseCode(`CASE-${String(Math.floor(100 + Math.random() * 900))}`); };
+  const signIn = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const username = (form.elements.namedItem("studentUsername") as HTMLInputElement).value.trim();
+    const password = (form.elements.namedItem("studentPassword") as HTMLInputElement).value;
+    if (username === "student.demo" && password === "shystudent") { setLoginError(""); setStudentSignedIn(true); } else setLoginError("Use the fictional student demo credentials: student.demo / shystudent.");
+  };
+  return <Layout><main className="page-main case-page"><div className="page-intro"><p className="eyebrow">Human support</p><h1>Choose what happens next.</h1><p>No name, email, or ordinary game analytics is required for this flow.</p></div><section className="case-card">{caseCode ? <><div className="case-success"><ShieldCheck size={25} /><strong>Your case code: {caseCode}</strong><span>Keep this code safe. A consented support case is designed to auto-delete after 30 days.</span></div>{studentSignedIn ? <div className="case-actions"><a className="button button-primary" href={`/chat?role=${supportRole}`}>Open {supportLabel} chat <ArrowRight size={16} /></a><a className="button button-secondary" href="/games">Back to Games Hub</a></div> : <form className="case-signin" onSubmit={signIn}><h2>Sign in before chatting</h2><p>Use a student demo account so the consented case can be associated with the support conversation.</p><input name="studentUsername" required placeholder="Username" autoComplete="username" /><input name="studentPassword" required type="password" placeholder="Password" autoComplete="current-password" /><button className="button button-primary" type="submit">Continue to {supportLabel} chat</button>{loginError && <p role="alert">{loginError}</p>}</form>}</> : <><label className="case-consent"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} /> I consent to share the selected information with a SHY {supportLabel} for this case.</label><button className="button button-primary" disabled={!consent} onClick={generate}>Generate case code <ArrowRight size={16} /></button></>}</section></main></Layout>;
+}
+
 function ClinicMap({ selected, onSelect }: { selected: string; onSelect: (name: string) => void }) {
   const positions = ["map-pin-one", "map-pin-two", "map-pin-three"];
   return <div className="clinic-map" aria-label="Illustrated map of support locations">
@@ -163,6 +203,14 @@ function ClinicMap({ selected, onSelect }: { selected: string; onSelect: (name: 
     {clinics.map((clinic, index) => <button key={clinic.name} type="button" className={`map-pin ${positions[index]} ${selected === clinic.name ? "is-selected" : ""}`} onClick={() => onSelect(clinic.name)} aria-label={`Show ${clinic.name}`}><MapPin size={22} fill="currentColor" /></button>)}
     <div className="map-legend"><MapPin size={15} fill="currentColor" /> Support location</div>
   </div>;
+}
+
+function ChatPage() {
+  const supportRole = new URLSearchParams(window.location.search).get("role");
+  const title = supportRole === "doctor" ? "Doctor chat" : supportRole === "peer" ? "Peer advocate chat" : "Ask SHY";
+  const [messages, setMessages] = useState<Array<{ role: "shy" | "you"; text: string }>>([{ role: "shy", text: "What would you like to explore? Replies are educational examples and stay in this browser." }]);
+  const respond = (text: string) => setMessages((current) => [...current, { role: "you", text }, { role: "shy", text: supportRole === "doctor" ? "A doctor response would appear here after the consented case is opened." : supportRole === "peer" ? "A peer advocate response would appear here after the consented case is opened." : "I can share educational information and help you find support. I don’t diagnose." }]);
+  return <Layout><main className="page-main chat-page"><a className="back-link" href="/">← Back</a><div className="chat-page-layout"><aside className="chat-page-sidebar"><h2>Chatbot</h2><button type="button" onClick={() => setMessages([{ role: "shy", text: "What would you like to explore? Replies are educational examples and stay in this browser." }])}>＋ New question</button><p className="eyebrow">Useful topics</p>{["STIs and testing","Consent and boundaries","Contraception","Healthy relationships","Where to get support"].map((prompt) => <button type="button" key={prompt} onClick={() => respond(prompt)}>{prompt}</button>)}</aside><section className="chat-main-panel"><div className="chat-page-heading"><div><h1>{title}</h1><small>Scripted preview · not a human</small></div></div><div className="chat-messages" aria-live="polite">{messages.map((message, index) => <p className={`chat-bubble chat-${message.role}`} key={`${message.role}-${index}`}>{message.text}</p>)}</div><form onSubmit={(event) => { event.preventDefault(); const input = event.currentTarget.elements.namedItem("prompt") as HTMLInputElement; if (input.value.trim()) { respond(input.value.trim()); input.value = ""; } }}><input name="prompt" aria-label="Ask a question" placeholder="Ask a question…" maxLength={180} /><button type="submit">Send →</button></form><div className="chat-page-actions"><a href="/support/case?role=peer">Ask a peer</a><a href="/crisis">Safety card</a></div></section></div></main></Layout>;
 }
 
 function ClinicsPage() {
@@ -199,9 +247,11 @@ export function PublicSite() {
   if (path.startsWith("/resources/")) return <ResourceDetail slug={path.split("/")[2] ?? ""} />;
   if (path === "/videos") return <VideosPage />;
   if (path === "/clinics") return <ClinicsPage />;
+  if (path === "/crisis") return <CrisisPage />;
+  if (path === "/support/case") return <CasePage />;
   if (path === "/about") return <AboutPage />;
   if (path === "/get-help") return <SupportingPage kind="help" />;
-  if (path === "/chat") return <SupportingPage kind="chat" />;
+  if (path === "/chat") return <ChatPage />;
   if (path === "/contact") return <SupportingPage kind="contact" />;
   if (path === "/community") return <SupportingPage kind="community" />;
   if (path === "/blog") return <SupportingPage kind="blog" />;

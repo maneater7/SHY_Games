@@ -50,7 +50,7 @@ function App() {
     path === "/videos" ||
     path === "/clinics" ||
     path === "/about" ||
-    ["/get-help", "/chat", "/contact", "/community", "/blog"].includes(path);
+    ["/get-help", "/chat", "/crisis", "/support/case", "/contact", "/community", "/blog"].includes(path);
   return isPublicSiteRoute ? <PublicSite /> : <GamesExperience />;
 }
 

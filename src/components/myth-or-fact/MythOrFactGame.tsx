@@ -15,6 +15,7 @@ import {
 } from "@/lib/mythOrFactScore";
 import { beginAnalyticsSession, recordGameExit, recordGameStart, submitGameRun } from "@/lib/analytics";
 import { recordRunProgress } from "@/lib/localProgress";
+import { SupportPanel } from "@/components/game/SupportPanel";
 import "./myth-or-fact.css";
 
 const ANALYTICS_ID = "myth-or-fact";
@@ -258,15 +259,6 @@ function Completion({
   onHome: () => void;
 }) {
   const result = scoreRun(state);
-  const revisit = questions.filter(
-    (question) =>
-      state.skippedQuestionIds.includes(question.id) ||
-      (state.answers[question.id] !== undefined &&
-        state.answers[question.id] !== question.correctAnswer),
-  );
-  const takeaways = questions
-    .filter((question) => state.answers[question.id] !== undefined)
-    .map((question) => question.takeaway);
 
   return (
     <section className="completion-view screen-enter">
@@ -304,29 +296,7 @@ function Completion({
         </div>
       </div>
 
-      {revisit.length > 0 && (
-        <section className="recap-card" aria-labelledby="revisit-title">
-          <p className="eyebrow">No judgement, just a reminder</p>
-          <h2 id="revisit-title">Topics to revisit</h2>
-          <ul>
-            {revisit.map((question) => (
-              <li key={question.id}>{question.topic}</li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {takeaways.length > 0 && (
-        <section className="recap-card takeaways-card" aria-labelledby="takeaways-title">
-          <p className="eyebrow">Keep these in your pocket</p>
-          <h2 id="takeaways-title">Key ideas from your run</h2>
-          <ul>
-            {takeaways.map((takeaway, index) => (
-              <li key={`${index}-${takeaway}`}>{takeaway}</li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <SupportPanel />
 
       <div className="completion-actions">
         <button className="button button-primary" onClick={onHome} type="button">
